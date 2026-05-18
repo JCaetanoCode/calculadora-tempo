@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>Calculadora de Tempo + Calculadora de Horários</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e0e5ec 0%, #f0f4fa 100%);
+            font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+            padding: 20px 16px 40px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .calculator-card {
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(2px);
+            border-radius: 56px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+            padding: 28px 22px 36px;
+            transition: all 0.2s ease;
+        }
+
+        .title {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1f4e6e, #2c7a5e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .sub {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #5a6e7c;
+            margin-bottom: 28px;
+            font-weight: 500;
+            border-bottom: 1px solid #cddae9;
+            display: inline-block;
+            width: auto;
+            padding-bottom: 8px;
+        }
+
+        /* Abas */
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 28px;
+            background: #e8edf4;
+            padding: 6px;
+            border-radius: 60px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px 8px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #5c6f87;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #1f5e4a;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estilos para a calculadora de datas (já existente) */
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .date-time-box {
+            flex: 1;
+            min-width: 160px;
+            background: #f8fafd;
+            padding: 12px 14px;
+            border-radius: 32px;
+            box-shadow: inset 0 1px 3px #0001, 0 2px 3px #fff8;
+            border: 1px solid #eef3fc;
+        }
+
+        .date-time-box label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #3e6b8f;
+            margin-bottom: 6px;
+        }
+
+        input[type="datetime-local"] {
+            width: 100%;
+            padding: 12px 10px;
+            border-radius: 28px;
+            border: 1px solid #cbdde9;
+            background: white;
+            font-family: monospace;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #0a1c2a;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input[type="datetime-local"]:focus {
+            border-color: #2c7cb6;
+            box-shadow: 0 0 0 2px rgba(44, 124, 182, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin: 20px 0 28px;
+            flex-wrap: wrap;
+        }
+
+        .calc-btn {
+            background: #1f5e4a;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .calc-btn:active {
+            transform: scale(0.96);
+        }
+
+        .reset-btn {
+            background: #5f6c7a;
+        }
+
+        .today-btn {
+            background: #2c6e4f;
+        }
+
+        .result-panel {
+            background: #eef2f9;
+            border-radius: 40px;
+            padding: 18px 20px;
+            margin-top: 12px;
+            box-shadow: inset 0 1px 4px #0001, 0 6px 12px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-line {
+            font-family: 'SF Mono', 'Courier New', monospace;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 8px 0;
+            border-bottom: 1px dashed #cbdbe0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .result-line:last-child {
+            border-bottom: none;
+        }
+
+        .label-result {
+            color: #2c5a74;
+            font-weight: 600;
+        }
+
+        .value-result {
+            font-weight: 800;
+            color: #0a2c3c;
+            background: #fff9;
+            padding: 2px 10px;
+            border-radius: 50px;
+        }
+
+        .highlight-diff {
+            background: #fff0cf;
+            border-radius: 28px;
+            padding: 12px 16px;
+            margin: 12px 0 8px;
+            text-align: center;
+        }
+
+        .highlight-diff .main-diff {
+            font-size: 1.3rem;
+            font-weight: 800;
+            font-family: monospace;
+            color: #1f5e3a;
+            word-break: break-word;
+        }
+
+        /* Estilos para a calculadora de horários (nova aba) */
+        .time-input-group {
+            background: #f4f8fe;
+            border-radius: 48px;
+            padding: 20px 18px;
+            margin-bottom: 28px;
+        }
+
+        .time-box {
+            margin-bottom: 24px;
+        }
+
+        .time-box:last-child {
+            margin-bottom: 0;
+        }
+
+        .time-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #2c5a74;
+            margin-bottom: 12px;
+        }
+
+        .time-label span {
+            font-size: 1.4rem;
+        }
+
+        .time-input {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .time-input input {
+            flex: 1;
+            padding: 14px 16px;
+            font-size: 1.2rem;
+            font-family: 'SF Mono', 'Courier New', monospace;
+            font-weight: 600;
+            border: 2px solid #cfe0ef;
+            border-radius: 44px;
+            background: white;
+            color: #1a3a4e;
+            outline: none;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .time-input input:focus {
+            border-color: #2c7cb6;
+            box-shadow: 0 0 0 3px rgba(44, 124, 182, 0.15);
+        }
+
+        .separator {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #8aa0b0;
+            padding: 0 4px;
+        }
+
+        .result-main {
+            background: #ffffffdd;
+            border-radius: 32px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .result-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            color: #5f7f9a;
+            margin-bottom: 8px;
+        }
+
+        .result-time {
+            font-size: 2.2rem;
+            font-weight: 800;
+            font-family: monospace;
+            color: #1f5e4a;
+            line-height: 1.2;
+        }
+
+        .result-detail {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .detail-card {
+            background: white;
+            border-radius: 28px;
+            padding: 12px 16px;
+            flex: 1;
+            min-width: 90px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .detail-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #2c6e5a;
+            font-family: monospace;
+        }
+
+        .detail-unit {
+            font-size: 0.7rem;
+            color: #6a85a0;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .info-note {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6f8ba3;
+            margin-top: 20px;
+            background: #eaf0f8;
+            padding: 10px;
+            border-radius: 60px;
+        }
+
+        .small-note {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #667e8c;
+            margin-top: 20px;
+        }
+
+        footer {
+            font-size: 0.65rem;
+            text-align: center;
+            margin-top: 24px;
+            color: #6a7e8c;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 16px 12px;
+            }
+            .calculator-card {
+                padding: 20px 16px;
+            }
+            .result-time {
+                font-size: 1.6rem;
+            }
+            .detail-number {
+                font-size: 1.2rem;
+            }
+            .time-input input {
+                font-size: 1rem;
+                padding: 12px;
+            }
+            .highlight-diff .main-diff {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="calculator-card">
+    <div class="title">⏱️ Calculadora de Tempo</div>
+    <div style="text-align: center;">
+        <span class="sub">diferença entre datas + diferença entre horários</span>
+    </div>
+
+    <!-- Abas -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="date">📆 DATAS (anos/meses/dias)</button>
+        <button class="tab-btn" data-tab="time">⏰ HORÁRIOS (horas/minutos)</button>
+    </div>
+
+    <!-- ABA 1: Calculadora de diferença entre datas -->
+    <div id="tabDate" class="tab-content active">
+        <div class="input-group">
+            <div class="date-time-box">
+                <label>📅 DATA/HORA INICIAL (DE)</label>
+                <input type="datetime-local" id="startDateTime" value="2000-01-01T00:00">
+            </div>
+            <div class="date-time-box">
+                <label>⏰ DATA/HORA FINAL (ATÉ)</label>
+                <input type="datetime-local" id="endDateTime">
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="calc-btn" id="calcDateBtn">🔁 CALCULAR DIFERENÇA</button>
+            <button class="calc-btn reset-btn" id="resetDateBtn">↺ 01/01/2000 → HOJE</button>
+            <button class="calc-btn today-btn" id="todayEndBtn">📅 DEFINIR ATÉ HOJE</button>
+        </div>
+
+        <div class="result-panel" id="resultDatePanel">
+            <div style="text-align:center; color:#6c86a0; padding:16px;">📆 Clique em "Calcular" para ver a diferença exata</div>
+        </div>
+        <div class="small-note">
+            * Cálculo preciso baseado nas datas inseridas (diferença real em anos, meses, dias, horas, minutos e segundos).
+        </div>
+    </div>
+
+    <!-- ABA 2: Calculadora de diferença entre horários (mesmo dia) -->
+    <div id="tabTime" class="tab-content">
+        <div class="time-input-group">
+            <div class="time-box">
+                <div class="time-label">
+                    <span>🕐</span> HORÁRIO INICIAL
+                </div>
+                <div class="time-input">
+                    <input type="time" id="startTime" value="11:00">
+                    <span class="separator">⏵</span>
+                    <span style="font-size:0.8rem; color:#7c97ad;">horas:minutos</span>
+                </div>
+            </div>
+
+            <div class="time-box">
+                <div class="time-label">
+                    <span>🕒</span> HORÁRIO FINAL
+                </div>
+                <div class="time-input">
+                    <input type="time" id="endTime" value="16:18">
+                    <span class="separator">⏵</span>
+                    <span style="font-size:0.8rem; color:#7c97ad;">horas:minutos</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="calc-btn" id="calcTimeBtn">🔁 CALCULAR DIFERENÇA</button>
+            <button class="calc-btn swap-btn" id="swapTimeBtn">🔄 TROCAR HORÁRIOS</button>
+            <button class="calc-btn example-btn" id="exampleTimeBtn">📋 EXEMPLO (11:00 → 16:18)</button>
+        </div>
+
+        <div class="result-panel" id="resultTimePanel">
+            <div class="result-main">
+                <div class="result-label">DIFERENÇA TOTAL</div>
+                <div class="result-time" id="totalDifference">5h 18min</div>
+            </div>
+            <div class="result-detail">
+                <div class="detail-card">
+                    <div class="detail-number" id="hoursOnly">5</div>
+                    <div class="detail-unit">Horas</div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-number" id="minutesOnly">318</div>
+                    <div class="detail-unit">Minutos</div>
+                </div>
+                <div class="detail-card">
+                    <div class="detail-number" id="secondsOnly">19,080</div>
+                    <div class="detail-unit">Segundos</div>
+                </div>
+            </div>
+            <div class="info-note">
+                💡 Cálculo considera apenas o intervalo entre os horários (mesmo dia). 
+                Se o horário final for anterior ao inicial, assumimos que passa da meia-noite.
+            </div>
+        </div>
+    </div>
+
+    <footer>📱 duas calculadoras em uma • mobile-first</footer>
+</div>
+
+<script>
+    (function() {
+        // ==================== SISTEMA DE ABAS ====================
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabDate = document.getElementById('tabDate');
+        const tabTime = document.getElementById('tabTime');
+
+        function switchTab(tabId) {
+            tabBtns.forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            if (tabId === 'date') {
+                tabDate.classList.add('active');
+                tabTime.classList.remove('active');
+            } else {
+                tabTime.classList.add('active');
+                tabDate.classList.remove('active');
+            }
+        }
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchTab(btn.dataset.tab);
+            });
+        });
+
+        // ==================== CALCULADORA DE DATAS (já existente) ====================
+        const startInput = document.getElementById('startDateTime');
+        const endInput = document.getElementById('endDateTime');
+        const calcDateBtn = document.getElementById('calcDateBtn');
+        const resetDateBtn = document.getElementById('resetDateBtn');
+        const todayEndBtn = document.getElementById('todayEndBtn');
+        const resultDatePanel = document.getElementById('resultDatePanel');
+
+        function preciseDateDiff(startDate, endDate) {
+            let from = new Date(startDate);
+            let to = new Date(endDate);
+            let swapped = false;
+            if (from > to) {
+                [from, to] = [to, from];
+                swapped = true;
+            }
+
+            let years = to.getFullYear() - from.getFullYear();
+            let months = to.getMonth() - from.getMonth();
+            let days = to.getDate() - from.getDate();
+            let hours = to.getHours() - from.getHours();
+            let minutes = to.getMinutes() - from.getMinutes();
+            let seconds = to.getSeconds() - from.getSeconds();
+
+            if (seconds < 0) {
+                seconds += 60;
+                minutes--;
+            }
+            if (minutes < 0) {
+                minutes += 60;
+                hours--;
+            }
+            if (hours < 0) {
+                hours += 24;
+                days--;
+            }
+            if (days < 0) {
+                const previousMonthDate = new Date(to.getFullYear(), to.getMonth(), 0);
+                const daysInPrevMonth = previousMonthDate.getDate();
+                days += daysInPrevMonth;
+                months--;
+            }
+            if (months < 0) {
+                months += 12;
+                years--;
+            }
+            if (years < 0) years = 0;
+            if (months < 0) months = 0;
+            if (days < 0) days = 0;
+            if (hours < 0) hours = 0;
+            if (minutes < 0) minutes = 0;
+            if (seconds < 0) seconds = 0;
+
+            const totalMilliseconds = to.getTime() - from.getTime();
+            const totalSecondsAbs = Math.floor(totalMilliseconds / 1000);
+            const totalMinutesAbs = Math.floor(totalSecondsAbs / 60);
+            const totalHoursAbs = Math.floor(totalMinutesAbs / 60);
+            const totalDaysAbs = Math.floor(totalHoursAbs / 24);
+            const totalWeeksAbs = totalDaysAbs / 7;
+            const avgDaysPerMonth = 30.436875;
+            const totalMonthsApprox = totalDaysAbs / avgDaysPerMonth;
+            const totalYearsApprox = totalDaysAbs / 365.2425;
+
+            return {
+                years, months, days, hours, minutes, seconds,
+                totalSeconds: totalSecondsAbs,
+                totalMinutes: totalMinutesAbs,
+                totalHours: totalHoursAbs,
+                totalDays: totalDaysAbs,
+                totalWeeks: totalWeeksAbs,
+                totalMonths: totalMonthsApprox,
+                totalYears: totalYearsApprox,
+                swapped
+            };
+        }
+
+        function formatDateForDisplay(dateObj) {
+            const year = dateObj.getFullYear();
+            const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const day = String(dateObj.getDate()).padStart(2, '0');
+            const hours = String(dateObj.getHours()).padStart(2, '0');
+            const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+            const seconds = String(dateObj.getSeconds()).padStart(2, '0');
+            return `${day}/${month}/${year} às ${hours}h ${minutes}m ${seconds}s`;
+        }
+
+        function formatDiffResult(diff, startDateObj, endDateObj) {
+            let mainDiffString = '';
+            if (diff.years === 0 && diff.months === 0 && diff.days === 0 && diff.hours === 0 && diff.minutes === 0 && diff.seconds === 0) {
+                mainDiffString = '0 segundos (datas idênticas)';
+            } else {
+                const parts = [];
+                if (diff.years > 0) parts.push(`${diff.years} ${diff.years === 1 ? 'ano' : 'anos'}`);
+                if (diff.months > 0) parts.push(`${diff.months} ${diff.months === 1 ? 'mês' : 'meses'}`);
+                if (diff.days > 0) parts.push(`${diff.days} ${diff.days === 1 ? 'dia' : 'dias'}`);
+                if (diff.hours > 0) parts.push(`${diff.hours} ${diff.hours === 1 ? 'hora' : 'horas'}`);
+                if (diff.minutes > 0) parts.push(`${diff.minutes} ${diff.minutes === 1 ? 'minuto' : 'minutos'}`);
+                if (diff.seconds > 0) parts.push(`${diff.seconds} ${diff.seconds === 1 ? 'segundo' : 'segundos'}`);
+                mainDiffString = parts.join(', ');
+            }
+
+            const totalYearsFormatted = diff.totalYears.toFixed(1);
+            const totalMonthsFormatted = diff.totalMonths.toFixed(1);
+            const totalWeeksFormatted = diff.totalWeeks.toFixed(1);
+            const totalDaysFormatted = diff.totalDays.toFixed(1);
+            const totalHoursFormatted = diff.totalHours.toFixed(1);
+            const totalMinutesFormatted = diff.totalMinutes.toFixed(1);
+            const totalSecondsFormatted = diff.totalSeconds.toLocaleString('pt-BR');
+
+            const startDateFmt = formatDateForDisplay(startDateObj);
+            const endDateFmt = formatDateForDisplay(endDateObj);
+            
+            let swappedWarning = '';
+            if (diff.swapped) {
+                swappedWarning = `<div style="background:#ffe2c4; border-radius: 20px; padding: 6px 12px; margin-bottom: 12px; font-size:0.8rem; font-weight:bold; color:#a13e00;">⚠️ Atenção: A data inicial era posterior à final. Invertemos a ordem para exibir a diferença positiva.</div>`;
+            }
+
+            return `
+                <div style="margin-bottom: 8px;">
+                    <div style="font-weight:600; margin-bottom:10px; font-size:0.9rem; color:#2f5a7a;">📅 Período calculado:</div>
+                    <div style="background:#e6edf6; border-radius: 28px; padding: 8px 12px; margin-bottom: 16px;">
+                        <div><span style="font-weight:600;">De:</span> ${startDateFmt}</div>
+                        <div><span style="font-weight:600;">Até:</span> ${endDateFmt}</div>
+                    </div>
+                </div>
+                ${swappedWarning}
+                <div class="highlight-diff">
+                    <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:1px;">Diferença total</div>
+                    <div class="main-diff">${mainDiffString}</div>
+                </div>
+                <div style="margin-top: 12px;">
+                    <div class="result-line"><span class="label-result">📆 OU (aproximado):</span></div>
+                    <div class="result-line"><span class="label-result">🎯 ${totalYearsFormatted} Anos</span><span class="value-result">${totalYearsFormatted} anos</span></div>
+                    <div class="result-line"><span class="label-result">📅 ${totalMonthsFormatted} Meses</span><span class="value-result">${totalMonthsFormatted} meses</span></div>
+                    <div class="result-line"><span class="label-result">📆 ${totalWeeksFormatted} Semanas</span><span class="value-result">${totalWeeksFormatted} semanas</span></div>
+                    <div class="result-line"><span class="label-result">🌞 ${totalDaysFormatted} Dias</span><span class="value-result">${totalDaysFormatted} dias</span></div>
+                    <div class="result-line"><span class="label-result">⏲️ ${totalHoursFormatted} Horas</span><span class="value-result">${totalHoursFormatted} horas</span></div>
+                    <div class="result-line"><span class="label-result">⏱️ ${totalMinutesFormatted} Minutos</span><span class="value-result">${totalMinutesFormatted} minutos</span></div>
+                    <div class="result-line"><span class="label-result">⚡ ${totalSecondsFormatted} Segundos</span><span class="value-result">${totalSecondsFormatted} segundos</span></div>
+                </div>
+            `;
+        }
+
+        let customEndSeconds = null;
+        let lastEndRawValue = null;
+
+        function computeDateDiff() {
+            let startRaw = startInput.value;
+            let endRaw = endInput.value;
+
+            if (!startRaw || !endRaw) {
+                resultDatePanel.innerHTML = `<div style="background:#ffe1cf; border-radius: 32px; padding: 20px; text-align:center; color:#b33;">⚠️ Por favor, selecione data/hora inicial e final.</div>`;
+                return;
+            }
+
+            let startDate = new Date(startRaw + ":00");
+            let endDate = new Date(endRaw + ":00");
+            
+            if (customEndSeconds !== undefined && endRaw === lastEndRawValue) {
+                const endWithSeconds = new Date(endRaw + ":00");
+                endWithSeconds.setSeconds(customEndSeconds);
+                endDate = endWithSeconds;
+            }
+            
+            if (startRaw === "2000-01-01T00:00") {
+                startDate = new Date(2000, 0, 1, 0, 0, 0);
+            } else {
+                startDate = new Date(startRaw + ":00");
+            }
+
+            if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+                resultDatePanel.innerHTML = `<div style="background:#ffe1cf; border-radius: 32px; padding: 20px; text-align:center;">❌ Datas inválidas. Verifique o formato.</div>`;
+                return;
+            }
+
+            const diff = preciseDateDiff(startDate, endDate);
+            const htmlResult = formatDiffResult(diff, startDate, endDate);
+            resultDatePanel.innerHTML = htmlResult;
+        }
+
+        function resetToExample() {
+            startInput.value = "2000-01-01T00:00";
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const dateTimeValue = `${year}-${month}-${day}T${hours}:${minutes}`;
+            endInput.value = dateTimeValue;
+            customEndSeconds = now.getSeconds();
+            lastEndRawValue = dateTimeValue;
+            computeDateDiff();
+        }
+
+        function setEndToToday() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const dateTimeValue = `${year}-${month}-${day}T${hours}:${minutes}`;
+            endInput.value = dateTimeValue;
+            customEndSeconds = now.getSeconds();
+            lastEndRawValue = dateTimeValue;
+            computeDateDiff();
+        }
+
+        calcDateBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (endInput.value !== lastEndRawValue) {
+                customEndSeconds = null;
+            }
+            computeDateDiff();
+        });
+        resetDateBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            resetToExample();
+        });
+        todayEndBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            setEndToToday();
+        });
+
+        // ==================== CALCULADORA DE HORÁRIOS ====================
+        const startTimeInput = document.getElementById('startTime');
+        const endTimeInput = document.getElementById('endTime');
+        const calcTimeBtn = document.getElementById('calcTimeBtn');
+        const swapTimeBtn = document.getElementById('swapTimeBtn');
+        const exampleTimeBtn = document.getElementById('exampleTimeBtn');
+        
+        const totalDifferenceSpan = document.getElementById('totalDifference');
+        const hoursOnlySpan = document.getElementById('hoursOnly');
+        const minutesOnlySpan = document.getElementById('minutesOnly');
+        const secondsOnlySpan = document.getElementById('secondsOnly');
+
+        function calcularDiferencaHorarios(horaInicio, horaFim) {
+            const [startHours, startMinutes] = horaInicio.split(':').map(Number);
+            const [endHours, endMinutes] = horaFim.split(':').map(Number);
+            
+            let startTotalMinutos = startHours * 60 + startMinutes;
+            let endTotalMinutos = endHours * 60 + endMinutes;
+            
+            let diffMinutos;
+            if (endTotalMinutos < startTotalMinutos) {
+                diffMinutos = (endTotalMinutos + 1440) - startTotalMinutos;
+            } else {
+                diffMinutos = endTotalMinutos - startTotalMinutos;
+            }
+            
+            const diffHoras = Math.floor(diffMinutos / 60);
+            const diffMinutosResto = diffMinutos % 60;
+            const diffSegundos = diffMinutos * 60;
+            
+            let diferencaFormatada = '';
+            if (diffHoras > 0 && diffMinutosResto > 0) {
+                diferencaFormatada = `${diffHoras}h ${diffMinutosResto}min`;
+            } else if (diffHoras > 0) {
+                diferencaFormatada = `${diffHoras}h`;
+            } else {
+                diferencaFormatada = `${diffMinutosResto}min`;
+            }
+            
+            if (diffMinutos === 0) {
+                diferencaFormatada = '0 minutos';
+            }
+            
+            totalDifferenceSpan.textContent = diferencaFormatada;
+            hoursOnlySpan.textContent = diffHoras;
+            minutesOnlySpan.textContent = diffMinutos.toLocaleString('pt-BR');
+            secondsOnlySpan.textContent = diffSegundos.toLocaleString('pt-BR');
+        }
+        
+        function calcularHorarios() {
+            let startTime = startTimeInput.value;
+            let endTime = endTimeInput.value;
+            
+            if (!startTime || !endTime) {
+                totalDifferenceSpan.textContent = 'Erro';
+                hoursOnlySpan.textContent = '--';
+                minutesOnlySpan.textContent = '--';
+                secondsOnlySpan.textContent = '--';
+                return;
+            }
+            
+            calcularDiferencaHorarios(startTime, endTime);
+        }
+        
+        function trocarHorarios() {
+            const startTemp = startTimeInput.value;
+            const endTemp = endTimeInput.value;
+            startTimeInput.value = endTemp;
+            endTimeInput.value = startTemp;
+            calcularHorarios();
+        }
+        
+        function setExampleHorarios() {
+            startTimeInput.value = "11:00";
+            endTimeInput.value = "16:18";
+            calcularHorarios();
+        }
+        
+        calcTimeBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            calcularHorarios();
+        });
+        
+        swapTimeBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            trocarHorarios();
+        });
+        
+        exampleTimeBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            setExampleHorarios();
+        });
+        
+        startTimeInput.addEventListener('change', calcularHorarios);
+        endTimeInput.addEventListener('change', calcularHorarios);
+        
+        // Inicializar ambas calculadoras
+        resetToExample();
+        setExampleHorarios();
+    })();
+</script>
+</body>
+</html>
